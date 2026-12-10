@@ -1,0 +1,14 @@
+{
+  "name": "nicoscript-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Components and styles in plain CSS, zero JavaScript, each built level by level.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"scripts/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
