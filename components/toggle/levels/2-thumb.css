@@ -1,0 +1,8 @@
+.toggle .track::after {
+  content: "";
+  display: block;
+  block-size: 100%;
+  aspect-ratio: 1;
+  background: var(--ns-thumb);
+  border-radius: 50%;
+}

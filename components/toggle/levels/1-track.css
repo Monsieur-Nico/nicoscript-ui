@@ -1,0 +1,14 @@
+.toggle { position: relative; }
+.toggle input {
+  position: absolute;
+  opacity: 0;
+}
+.toggle .track {
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: 3.25em;
+  block-size: 2em;
+  padding: .1875em;
+  background: var(--ns-muted);
+  border-radius: var(--ns-radius);
+}

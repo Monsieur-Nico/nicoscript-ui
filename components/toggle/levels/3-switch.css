@@ -1,0 +1,10 @@
+.toggle:has(:checked) .track {
+  background: var(--ns-accent);
+}
+.toggle:has(:checked) .track::after {
+  translate: 1.25em 0;
+}
+.toggle:has(:focus-visible) .track {
+  outline: .125em solid var(--ns-accent);
+  outline-offset: .125em;
+}

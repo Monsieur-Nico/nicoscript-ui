@@ -1,0 +1,6 @@
+@supports (corner-shape: squircle) {
+  .toggle .track,
+  .toggle .track::after {
+    corner-shape: squircle;
+  }
+}

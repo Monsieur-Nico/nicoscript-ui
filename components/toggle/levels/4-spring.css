@@ -1,0 +1,7 @@
+.toggle .track::after {
+  transition: translate .6s linear(
+    0, .25 12%, .75 26%, 1.08 44%, .99 66%, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .toggle .track::after { transition: none; }
+}

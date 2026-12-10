@@ -1,0 +1,10 @@
+/* NicoScript UI tokens: every component reads these. */
+:root {
+  color-scheme: dark light;
+  --ns-accent: #00e0b0;
+  --ns-surface: light-dark(#ffffff, #151a23);
+  --ns-text: light-dark(#151a23, #e8ecf3);
+  --ns-muted: light-dark(#c9ced8, #384152);
+  --ns-thumb: #ffffff;
+  --ns-radius: 1em;
+}
