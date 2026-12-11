@@ -17,7 +17,11 @@ export const components = {
       { name: "Squircle", colour: C.track, blurb: "corner-shape smooths the ends where the browser supports it. Other browsers keep the round pill." },
     ],
     support: [{ feature: "corner-shape: squircle", yes: "Squircle corners in this browser", no: "Round pill in this browser (the fallback)" }],
-    videos: [],
+    videos: [
+      { label: "Instagram", url: "https://www.instagram.com/reel/DgzCzcEgNiJ/" },
+      { label: "YouTube", url: "https://www.youtube.com/shorts/YA2aoqgBODw" },
+      { label: "TikTok", url: "https://www.tiktok.com/@nicoscript/video/7717924926635658517" },
+    ],
   },
   tooltip: {
     title: "Tooltip",

@@ -98,3 +98,11 @@ test("the tooltip page has all six levels and embeds its markup verbatim", () =>
   assert.match(html, /id="share-tip" popover="hint"\s+role="tooltip"/);
   assert.match(page("index.html"), /href="tooltip\/"/);
 });
+
+test("a component page links every posted video under Watch it built, and the toggle's episode is on all three platforms", () => {
+  for (const name of names) {
+    const html = page(name, "index.html");
+    for (const v of components[name].videos) assert.ok(html.includes(`href="${v.url}"`), `${name}: no link to ${v.url}`);
+  }
+  assert.deepEqual(components.toggle.videos.map((v) => v.label), ["Instagram", "YouTube", "TikTok"]);
+});
