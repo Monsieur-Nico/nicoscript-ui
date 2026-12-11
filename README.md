@@ -4,11 +4,14 @@ Components and styles in plain CSS, with zero JavaScript, each one built level b
 a small piece of HTML and a few levels of CSS: start with level 1 and stop at any level you like, or take
 them all. The *Level by Level* videos build each one on screen from these exact files.
 
+**Gallery:** [monsieur-nico.github.io/nicoscript-ui](https://monsieur-nico.github.io/nicoscript-ui/): every
+component live, with a slider that builds it level by level and buttons to copy the markup and the CSS.
+
 ## Components
 
 | Component | Levels | Notes |
 | --- | --- | --- |
-| [Toggle switch](components/toggle) | 1 Track · 2 Thumb · 3 Switch · 4 Spring · 5 Squircle | A real checkbox underneath, so keyboards and screen readers work. Stays still with reduced motion. Squircle corners in Chrome and Edge, a round pill elsewhere. |
+| [Toggle switch](https://monsieur-nico.github.io/nicoscript-ui/toggle/) ([code](components/toggle)) | 1 Track · 2 Thumb · 3 Switch · 4 Spring · 5 Squircle | A real checkbox underneath, so keyboards and screen readers work. Stays still with reduced motion. Squircle corners in Chrome and Edge, a round pill elsewhere. |
 
 ## Use it
 
@@ -33,6 +36,9 @@ components/<name>/
   <name>.html                 the markup
   levels/1-<step>.css …       one file per level, 3 to 6, in order; each adds to the one before
 scripts/build.mjs             joins the levels into dist/
+scripts/site.mjs              builds the gallery into _site/ from the same files
+site/                         the gallery's look, its slider and copy script, and what it says about each component
+e2e/                          the gallery's browser tests (Playwright)
 ```
 
 Each level is a complete, working step: the component works at every level, and each level adds one idea.
@@ -43,9 +49,17 @@ gets a working component.
 
 1. `components/<name>/<name>.html` and `components/<name>/levels/1-….css` up to 3–6 levels.
 2. Use the tokens (`var(--ns-…)`) for colours and radius; `npm test` checks every one used exists.
-3. Keyboard support, visible focus, contrast in light and dark, and `prefers-reduced-motion` are part of the
+3. Give it an entry in `site/components.mjs`: its title, a summary, and a name, blurb and colour per level.
+4. Keyboard support, visible focus, contrast in light and dark, and `prefers-reduced-motion` are part of the
    component, not extras.
-4. `npm test` and `npm run build`.
+5. `npm test`, `npm run build` and `npm run test:e2e` (or all three: `npm run verify`).
+
+## The gallery
+
+`npm run build` also writes the gallery to `_site/`; `npm run serve` shows it at
+http://localhost:4173/nicoscript-ui/. The components stay zero-JS: the gallery's own script (`site/site.js`)
+only runs its level slider and copy buttons. Every push to `main` publishes it to GitHub Pages; every pull
+request runs the tests, including the browser tests and the light and dark contrast checks.
 
 ## Licence
 
