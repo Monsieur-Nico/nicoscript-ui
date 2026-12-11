@@ -3,7 +3,7 @@
 // same colour the Level by Level video gives it). `support` lists what changes with the browser: a CSS
 // @supports feature, and what the page says when this browser has it and when it doesn't. `videos` lists
 // the component's videos: { label, url }.
-const C = { track: "#6ea8fe", thumb: "#f78fb3", mint: "#00e0b0", motion: "#b9a3ff", note: "#ffb86b", calm: "#7ee787" };
+const C = { track: "#6ea8fe", thumb: "#f78fb3", mint: "#00e0b0", motion: "#b9a3ff", note: "#ffb86b", calm: "#7ee787", sun: "#ffd866" };
 
 export const components = {
   toggle: {
@@ -24,7 +24,7 @@ export const components = {
     summary: "A tooltip that sits on its button and flips below when there's no room above, with an arrow that follows. It opens on hover and keyboard focus, with zero JavaScript.",
     levels: [
       { name: "Bubble", colour: C.track, blurb: "The look: a small dark bubble. It's a hint popover, so it opens above the page, but for now it floats in the middle." },
-      { name: "Anchor", colour: C.mint, blurb: "anchor-name marks the button, position-anchor ties the bubble to it, and position-area puts it on top, centred." },
+      { name: "Anchor", colour: C.sun, blurb: "anchor-name marks the button, position-anchor ties the bubble to it, and position-area puts it on top, centred." },
       { name: "Flip", colour: C.thumb, blurb: "position-try-fallbacks: flip-block. When there's no room above, it moves below the button." },
       { name: "Arrow", colour: C.note, blurb: "An anchored container query knows which side it flipped to, so the arrow points at the button either way." },
       { name: "Slide", colour: C.motion, blurb: "It slides out from the side it opened on, because the flip swaps the margin too. Reduced motion gets a fade." },
