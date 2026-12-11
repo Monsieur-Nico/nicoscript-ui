@@ -12,11 +12,11 @@
     border: .375em solid transparent;
     border-top-color: var(--ns-text);
   }
-  @container anchored(fallback: flip-block) {
-    .tooltip .tip::before {
-      top: auto;
-      bottom: 100%;
-      rotate: .5turn;
-    }
+}
+@container anchored(fallback: flip-block) {
+  .tooltip .tip::before {
+    top: auto;
+    bottom: 100%;
+    rotate: .5turn;
   }
 }
