@@ -48,10 +48,16 @@ test("a component page embeds the exact text each copy button copies", () => {
   assert.deepEqual(src.levels, levelsOf("toggle").map((f) => read("components", "toggle", "levels", f) + "\n"));
 });
 
-test("the size badge is the whole component's CSS, and the JS badge says zero", () => {
+test("the size badge counts the level files only, as the video's end card does, and the JS badge says zero", () => {
   const html = page("toggle", "index.html");
-  const size = kb(Buffer.byteLength(componentCss(join(root, "components", "toggle"), "toggle")));
+  const bytes = levelsOf("toggle").reduce((n, f) => n + Buffer.byteLength(read("components", "toggle", "levels", f)), 0);
+  const size = kb(bytes);
+  assert.equal(size, "1.0 KB");
   assert.match(html, new RegExp(`0 KB JS</span>[\\s\\S]*?${size.replace(".", "\\.")} CSS`));
+  assert.match(page("index.html"), new RegExp(`0 KB JS · ${size.replace(".", "\\.")} CSS`));
+  // At the last level, "so far" is the same number.
+  const src = JSON.parse(/<script type="application\/json" id="sources">([\s\S]*?)<\/script>/.exec(html)[1]);
+  assert.equal(src.meta.at(-1).size, size);
 });
 
 test("the components themselves stay free of JavaScript", () => {

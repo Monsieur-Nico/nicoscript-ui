@@ -20,6 +20,8 @@ export const levelsOf = (name) =>
 
 /** Bytes as "0.9 KB". */
 export const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+/** The CSS size of the first `n` levels: the level files' bytes only, as the video's end card counts them. */
+const cssSize = (levels, n = levels.length) => kb(levels.slice(0, n).reduce((sum, l) => sum + Buffer.byteLength(l.css), 0));
 
 /* ---------- syntax colours, at build time: the same token kinds the videos' code panel uses ---------- */
 const span = (cls, s) => (s ? `<span class="t-${cls}">${esc(s)}</span>` : "");
@@ -117,7 +119,7 @@ function info(name) {
   const levels = files.map((file, i) => ({ ...meta.levels[i], n: i + 1, file, css: read("components", name, "levels", file) }));
   const markup = read("components", name, `${name}.html`);
   const component = componentCss(join(root, "components", name), name);
-  return { name, ...meta, levels, markup, component, size: kb(Buffer.byteLength(component)) };
+  return { name, ...meta, levels, markup, component, size: cssSize(levels) };
 }
 
 const badges = (c) => `<ul class="badges" aria-label="At a glance">
@@ -178,7 +180,7 @@ function homePage(list) {
 function componentPage(c) {
   const last = c.levels.at(-1);
   const sources = { markup: c.markup + "\n", levels: c.levels.map((l) => l.css + "\n"), component: c.component, tokens: read("tokens", "tokens.css") + "\n" };
-  const levelData = c.levels.map((l) => ({ name: l.name, blurb: l.blurb, file: l.file, size: kb(Buffer.byteLength(c.levels.slice(0, l.n).map((x) => x.css + "\n").join(""))) }));
+  const levelData = c.levels.map((l) => ({ name: l.name, blurb: l.blurb, file: l.file, size: cssSize(c.levels, l.n) }));
   const code = c.levels.map((l) =>
     `<span class="lv${l.n === c.levels.length ? " is-new" : ""}" data-level="${l.n}" style="--lv:${l.colour}">${colorizeCss(`/* level ${l.n}: ${l.name.toLowerCase()} */`)}\n${pre(l.css.split("\n"), colorizeCss)}</span>`).join("");
   return layout({
