@@ -46,3 +46,7 @@ gets a working component.
 3. Keyboard support, visible focus, contrast in light and dark, and `prefers-reduced-motion` are part of the
    component, not extras.
 4. `npm test` and `npm run build`.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
