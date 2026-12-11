@@ -6,10 +6,17 @@
   "type": "module",
   "description": "Components and styles in plain CSS, zero JavaScript, each built level by level.",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "test": "node --test \"scripts/*.test.mjs\""
+    "build": "node scripts/build.mjs && node scripts/site.mjs",
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "serve": "node scripts/serve.mjs",
+    "verify": "npm test && npm run build && npm run test:e2e"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0"
   }
 }

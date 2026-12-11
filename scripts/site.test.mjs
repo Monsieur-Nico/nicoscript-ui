@@ -1,0 +1,76 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { componentCss } from "./build.mjs";
+import { buildSite, colorizeCss, kb, levelsOf } from "./site.mjs";
+import { components } from "../site/components.mjs";
+
+const root = join(import.meta.dirname, "..");
+const read = (...p) => readFileSync(join(root, ...p), "utf8").replace(/\r\n/g, "\n").trimEnd();
+const out = mkdtempSync(join(tmpdir(), "nsui-site-"));
+const names = buildSite(out);
+const page = (...p) => readFileSync(join(out, ...p), "utf8");
+
+test("every component folder has gallery details, and every level its blurb and colour", () => {
+  for (const name of readdirSync(join(root, "components"))) {
+    const meta = components[name];
+    assert.ok(meta, `site/components.mjs has no entry for ${name}`);
+    const levels = levelsOf(name);
+    assert.equal(meta.levels.length, levels.length, `${name}: one entry per level file`);
+    for (const l of meta.levels) assert.ok(l.blurb && /^#[0-9a-f]{6}$/i.test(l.colour), `${name}: level ${l.name} needs a blurb and a colour`);
+  }
+});
+
+test("the site has a home page and one page per component, and the home links each one", () => {
+  assert.deepEqual(names, readdirSync(join(root, "components")).sort());
+  const home = page("index.html");
+  for (const name of names) {
+    assert.ok(existsSync(join(out, name, "index.html")));
+    assert.match(home, new RegExp(`href="${name}/"`));
+  }
+});
+
+test("a component page carries each level file verbatim, in its own style element, in order", () => {
+  const html = page("toggle", "index.html");
+  const styles = [...html.matchAll(/<style data-level="(\d+)">\n([\s\S]*?)\n<\/style>/g)];
+  assert.deepEqual(styles.map((m) => +m[1]), [1, 2, 3, 4, 5]);
+  levelsOf("toggle").forEach((f, i) => assert.equal(styles[i][2], read("components", "toggle", "levels", f)));
+});
+
+test("a component page embeds the exact text each copy button copies", () => {
+  const html = page("toggle", "index.html");
+  const src = JSON.parse(/<script type="application\/json" id="sources">([\s\S]*?)<\/script>/.exec(html)[1].replace(/\\u003c/g, "<"));
+  assert.equal(src.markup, read("components", "toggle", "toggle.html") + "\n");
+  assert.equal(src.component, componentCss(join(root, "components", "toggle"), "toggle"));
+  assert.equal(src.tokens, read("tokens", "tokens.css") + "\n");
+  assert.deepEqual(src.levels, levelsOf("toggle").map((f) => read("components", "toggle", "levels", f) + "\n"));
+});
+
+test("the size badge is the whole component's CSS, and the JS badge says zero", () => {
+  const html = page("toggle", "index.html");
+  const size = kb(Buffer.byteLength(componentCss(join(root, "components", "toggle"), "toggle")));
+  assert.match(html, new RegExp(`0 KB JS</span>[\\s\\S]*?${size.replace(".", "\\.")} CSS`));
+});
+
+test("the components themselves stay free of JavaScript", () => {
+  for (const name of readdirSync(join(root, "components"))) {
+    const markup = read("components", name, `${name}.html`);
+    assert.doesNotMatch(markup, /<script|\son[a-z]+=|javascript:/i, `${name}.html has script`);
+  }
+});
+
+test("the CSS colouring keeps every character and marks selectors, properties and values", () => {
+  for (const f of levelsOf("toggle")) {
+    const css = read("components", "toggle", "levels", f);
+    for (const line of css.split("\n")) assert.equal(colorizeCss(line).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"'), line);
+  }
+  assert.equal(colorizeCss(".toggle .track {"), '<span class="t-sel">.toggle .track </span><span class="t-punct">{</span>');
+  assert.match(colorizeCss("  block-size: 2em;"), /<span class="t-prop">block-size<\/span>.*<span class="t-num">2em<\/span>/);
+});
+
+test("the library CSS ships with the site, so pages can link to it", () => {
+  assert.equal(page("css", "toggle.css"), componentCss(join(root, "components", "toggle"), "toggle"));
+  assert.ok(page("css", "nicoscript-ui.css").startsWith("/* NicoScript UI tokens"));
+});
