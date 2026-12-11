@@ -1,0 +1,22 @@
+@supports (container-type: anchored) {
+  .tooltip .tip {
+    container-type: anchored;
+    overflow: visible;
+  }
+  .tooltip .tip::before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 0;
+    border: .375em solid transparent;
+    border-top-color: var(--ns-text);
+  }
+  @container anchored(fallback: flip-block) {
+    .tooltip .tip::before {
+      top: auto;
+      bottom: 100%;
+      rotate: .5turn;
+    }
+  }
+}

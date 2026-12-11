@@ -1,0 +1,8 @@
+.tooltip { anchor-scope: --tip; }
+.tooltip button { anchor-name: --tip; }
+.tooltip .tip {
+  position-anchor: --tip;
+  position-area: top;
+  inset: auto;
+  margin: .5em;
+}

@@ -1,0 +1,10 @@
+.tooltip .tip {
+  border: 0;
+  padding: .375em .75em;
+  max-inline-size: 14em;
+  background: var(--ns-text);
+  color: var(--ns-surface);
+  border-radius: calc(var(--ns-radius) / 2);
+  font-size: .875em;
+  line-height: 1.4;
+}

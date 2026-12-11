@@ -1,0 +1,3 @@
+.tooltip .tip {
+  position-try-fallbacks: flip-block;
+}
