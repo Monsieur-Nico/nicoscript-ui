@@ -33,11 +33,19 @@ function show(n) {
   now.size.textContent = meta.size;
   now.n.closest(".level-now").style.setProperty("--lv", ticks[n - 1].style.getPropertyValue("--lv"));
   levelButton.textContent = `Copy level ${n}`;
+  openDemo();
+}
+
+// A demo that is a popover (the tooltip) starts open and opens again at each level, so every level shows.
+const demoPopover = build.querySelector(".stage [popover]");
+function openDemo() {
+  if (demoPopover && !demoPopover.matches(":popover-open")) demoPopover.showPopover();
 }
 
 range.addEventListener("input", () => show(+range.value));
 ticks.forEach((t) => t.addEventListener("click", () => show(+t.dataset.go)));
 slider.hidden = false;
+openDemo();
 
 const toast = document.querySelector(".toast");
 let toastTimer;

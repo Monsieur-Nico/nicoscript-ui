@@ -78,11 +78,8 @@ code, pre { font-family: var(--mono); }
   background: var(--panel); color: var(--text); font: 600 .875rem/1.4 var(--mono);
 }
 .badge-zero { border-color: var(--accent-ink); color: var(--accent-ink); }
+/* Each page shows the yes when its browser has the feature (scripts/site.mjs writes the @supports). */
 .support-yes { display: none; }
-@supports (corner-shape: squircle) {
-  .support-yes { display: inline; }
-  .support-no { display: none; }
-}
 
 .steps { padding-inline-start: 1.25rem; max-inline-size: 46rem; }
 .steps li { margin-block-end: .75rem; padding-inline-start: .25rem; }
@@ -141,6 +138,13 @@ section { margin-block-start: 3.5rem; }
   font-size: 1.75rem; border: 1.5px solid var(--line); border-radius: 1.25rem;
   background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem;
 }
+/* The demos bring their own buttons (the tooltip's); the gallery dresses them like its own. */
+.stage button, .card-stage button {
+  min-block-size: 2.75rem; padding: .5rem 1.25rem; border: 1.5px solid var(--line); border-radius: 999px;
+  background: var(--panel); color: var(--text); font: 600 1em/1 var(--sans); cursor: pointer;
+}
+.stage .tooltip, .card-stage .tooltip { font-size: 1.25rem; }
+.stage button:hover, .card-stage button:hover { border-color: var(--accent-ink); }
 /* The component's own focus ring only arrives at level 3; the stage shows focus at every level. */
 .stage:has(:focus-visible) { outline: 2px dashed var(--accent-ink); outline-offset: -.5rem; }
 

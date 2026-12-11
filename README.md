@@ -12,6 +12,7 @@ component live, with a slider that builds it level by level and buttons to copy 
 | Component | Levels | Notes |
 | --- | --- | --- |
 | [Toggle switch](https://monsieur-nico.github.io/nicoscript-ui/toggle/) ([code](components/toggle)) | 1 Track · 2 Thumb · 3 Switch · 4 Spring · 5 Squircle | A real checkbox underneath, so keyboards and screen readers work. Stays still with reduced motion. Squircle corners in Chrome and Edge, a round pill elsewhere. |
+| [Tooltip](https://monsieur-nico.github.io/nicoscript-ui/tooltip/) ([code](components/tooltip)) | 1 Bubble · 2 Anchor · 3 Flip · 4 Arrow · 5 Slide · 6 Everywhere | A hint popover tied to its button with anchor positioning; flips below when there's no room above. Opens with `interestfor` in Chrome and Edge (Escape closes it), and with `:hover` and `:focus-visible` everywhere else. The arrow follows the flip where anchored container queries exist (Chrome, Edge). Only a fade with reduced motion. |
 
 ## Use it
 

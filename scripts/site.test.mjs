@@ -80,3 +80,21 @@ test("the library CSS ships with the site, so pages can link to it", () => {
   assert.equal(page("css", "toggle.css"), componentCss(join(root, "components", "toggle"), "toggle"));
   assert.ok(page("css", "nicoscript-ui.css").startsWith("/* NicoScript UI tokens"));
 });
+
+test("each support badge follows its own @supports feature, set on the page rather than in the gallery's CSS", () => {
+  for (const name of names) {
+    const html = page(name, "index.html");
+    (components[name].support ?? []).forEach((s, i) => {
+      assert.match(html, new RegExp(`<li data-support="${i + 1}">`));
+      assert.ok(html.includes(`@supports (${s.feature}) { [data-support="${i + 1}"] .support-yes { display: inline; } [data-support="${i + 1}"] .support-no { display: none; } }`), `${name}: @supports for ${s.feature}`);
+    });
+  }
+  assert.doesNotMatch(read("site", "site.css"), /corner-shape/);
+});
+
+test("the tooltip page has all six levels and embeds its markup verbatim", () => {
+  const html = page("tooltip", "index.html");
+  assert.deepEqual([...html.matchAll(/<style data-level="(\d+)">/g)].map((m) => +m[1]), [1, 2, 3, 4, 5, 6]);
+  assert.ok(html.includes('id="share-tip" popover="hint" role="tooltip"'));
+  assert.match(page("index.html"), /href="tooltip\/"/);
+});
