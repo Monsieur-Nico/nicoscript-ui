@@ -14,9 +14,9 @@ test("the tooltip's levels, in order", () => {
 });
 
 test("the markup is a real button whose interestfor and description point at a hint popover with the tooltip role", () => {
-  const id = /<span class="tip" id="([^"]+)" popover="hint" role="tooltip">/.exec(markup)?.[1];
+  const id = /<span class="tip" id="([^"]+)" popover="hint"\s+role="tooltip">/.exec(markup)?.[1];
   assert.ok(id, "a .tip span with an id, popover=hint and role=tooltip");
-  assert.match(markup, new RegExp(`<button type="button" interestfor="${id}" aria-describedby="${id}">`));
+  assert.match(markup, new RegExp(`<button type="button" interestfor="${id}"\\s+aria-describedby="${id}">`));
   assert.match(markup, /^<span class="tooltip">/);
 });
 
@@ -44,7 +44,7 @@ test("level 5 slides it out from its side, and only fades for reduced motion", (
   const css = level(5);
   assert.match(css, /margin-block-end: 0/);
   assert.match(css, /@starting-style/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.tooltip \.tip \{ transition-property: opacity, display, overlay; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.tooltip \.tip \{\n    transition-property: opacity, display, overlay;/);
 });
 
 test("level 6 opens it on hover and keyboard focus where interestfor isn't supported", () => {

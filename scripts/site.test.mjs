@@ -95,6 +95,6 @@ test("each support badge follows its own @supports feature, set on the page rath
 test("the tooltip page has all six levels and embeds its markup verbatim", () => {
   const html = page("tooltip", "index.html");
   assert.deepEqual([...html.matchAll(/<style data-level="(\d+)">/g)].map((m) => +m[1]), [1, 2, 3, 4, 5, 6]);
-  assert.ok(html.includes('id="share-tip" popover="hint" role="tooltip"'));
+  assert.match(html, /id="share-tip" popover="hint"\s+role="tooltip"/);
   assert.match(page("index.html"), /href="tooltip\/"/);
 });

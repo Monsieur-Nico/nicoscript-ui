@@ -19,10 +19,13 @@ test.describe("tooltip page", () => {
     expect(await enabledLevels(page)).toEqual([1, 2, 3, 4, 5, 6]);
     await expect(tip(page)).toBeVisible();
     await expect(tip(page)).toHaveText("Copy a link to this page");
-    const b = await boxes(page);
-    expect(b.tip.bottom).toBeLessThan(b.button.top);
-    expect(Math.abs(b.tip.mid - b.button.mid)).toBeLessThan(2);
-    expect(b.arrow).not.toBe("none");
+    // It slides out for a fifth of a second; measure once it has landed.
+    await expect(async () => {
+      const b = await boxes(page);
+      expect(b.tip.bottom).toBeLessThan(b.button.top);
+      expect(Math.abs(b.tip.mid - b.button.mid)).toBeLessThan(2);
+      expect(b.arrow).not.toBe("none");
+    }).toPass();
   });
 
   test("it flips below the button when there's no room above", async ({ page }) => {

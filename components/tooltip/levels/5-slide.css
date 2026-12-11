@@ -1,6 +1,7 @@
 .tooltip .tip {
   transition: opacity .2s, margin .2s,
-    display .2s allow-discrete, overlay .2s allow-discrete;
+    display .2s, overlay .2s;
+  transition-behavior: allow-discrete;
 }
 .tooltip .tip:not(:popover-open) {
   opacity: 0;
@@ -13,5 +14,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tooltip .tip { transition-property: opacity, display, overlay; }
+  .tooltip .tip {
+    transition-property: opacity, display, overlay;
+  }
 }
