@@ -27,7 +27,7 @@ test("every component has markup, 3 to 6 levels, and only reads tokens it define
 
 test("build writes one file per component and the whole library with the tokens first", () => {
   const out = mkdtempSync(join(tmpdir(), "nsui-"));
-  assert.deepEqual(build(out), ["toggle"]);
+  assert.deepEqual(build(out), ["toggle", "tooltip"]);
   const all = readFileSync(join(out, "nicoscript-ui.css"), "utf8");
   assert.ok(all.indexOf(":root") < all.indexOf(".toggle"));
   assert.equal(readFileSync(join(out, "toggle.css"), "utf8"), componentCss(join(root, "components", "toggle"), "toggle"));

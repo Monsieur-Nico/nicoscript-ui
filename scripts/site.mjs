@@ -125,9 +125,13 @@ function info(name) {
 const badges = (c) => `<ul class="badges" aria-label="At a glance">
     <li><span class="badge badge-zero">0 KB JS</span></li>
     <li><span class="badge">${c.size} CSS</span></li>
-    <li><span class="badge">${c.levels.length} levels</span></li>${c.support ? `
-    <li><span class="badge support"><span class="support-yes">${esc(c.support.yes)}</span><span class="support-no">${esc(c.support.no)}</span></span></li>` : ""}
+    <li><span class="badge">${c.levels.length} levels</span></li>${(c.support ?? []).map((s, i) => `
+    <li data-support="${i + 1}"><span class="badge support"><span class="support-yes">${esc(s.yes)}</span><span class="support-no">${esc(s.no)}</span></span></li>`).join("")}
   </ul>`;
+
+/** Each support badge shows its yes or its no from the browser's own @supports answer. */
+const supportCss = (c) => (c.support ?? []).map((s, i) =>
+  `@supports (${s.feature}) { [data-support="${i + 1}"] .support-yes { display: inline; } [data-support="${i + 1}"] .support-no { display: none; } }`).join("\n");
 
 function homePage(list) {
   const cards = list.map((c) => `
@@ -188,7 +192,7 @@ function componentPage(c) {
     description: `${c.title} in plain CSS, zero JavaScript, in ${c.levels.length} levels. ${c.summary}`,
     path: `${c.name}/`, up: "../",
     body: {
-      head: `<link rel="stylesheet" href="../css/tokens.css">\n${c.levels.map((l) => `<style data-level="${l.n}">\n${l.css}\n</style>`).join("\n")}`,
+      head: `<link rel="stylesheet" href="../css/tokens.css">\n<style>\n${supportCss(c)}\n</style>\n${c.levels.map((l) => `<style data-level="${l.n}">\n${l.css}\n</style>`).join("\n")}`,
       main: `<section class="intro wrap">
   <p class="crumb"><a href="../#components">Components</a> <span aria-hidden="true">/</span> ${esc(c.title)}</p>
   <h1>${esc(c.title)}</h1>

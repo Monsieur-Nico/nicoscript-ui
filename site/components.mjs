@@ -1,7 +1,9 @@
 // What the gallery says about each component. The code itself (markup and levels) is read from components/.
 // One entry per level file, in order: its name, one line on the idea it adds, and that idea's colour (the
-// same colour the Level by Level video gives it). `videos` lists the component's videos: { label, url }.
-const C = { track: "#6ea8fe", thumb: "#f78fb3", mint: "#00e0b0", motion: "#b9a3ff" };
+// same colour the Level by Level video gives it). `support` lists what changes with the browser: a CSS
+// @supports feature, and what the page says when this browser has it and when it doesn't. `videos` lists
+// the component's videos: { label, url }.
+const C = { track: "#6ea8fe", thumb: "#f78fb3", mint: "#00e0b0", motion: "#b9a3ff", note: "#ffb86b", calm: "#7ee787", sun: "#ffd866" };
 
 export const components = {
   toggle: {
@@ -14,7 +16,24 @@ export const components = {
       { name: "Spring", colour: C.motion, blurb: "A linear() easing overshoots, then settles. It stays still for reduced motion." },
       { name: "Squircle", colour: C.track, blurb: "corner-shape smooths the ends where the browser supports it. Other browsers keep the round pill." },
     ],
-    support: { feature: "corner-shape: squircle", yes: "Squircle corners in this browser", no: "Round pill in this browser (the fallback)" },
+    support: [{ feature: "corner-shape: squircle", yes: "Squircle corners in this browser", no: "Round pill in this browser (the fallback)" }],
+    videos: [],
+  },
+  tooltip: {
+    title: "Tooltip",
+    summary: "A tooltip that sits on its button and flips below when there's no room above, with an arrow that follows. It opens on hover and keyboard focus, with zero JavaScript.",
+    levels: [
+      { name: "Bubble", colour: C.track, blurb: "The look: a small dark bubble. It's a hint popover, so it opens above the page, but for now it floats in the middle." },
+      { name: "Anchor", colour: C.sun, blurb: "anchor-name marks the button, position-anchor ties the bubble to it, and position-area puts it on top, centred." },
+      { name: "Flip", colour: C.thumb, blurb: "position-try-fallbacks: flip-block. When there's no room above, it moves below the button." },
+      { name: "Arrow", colour: C.note, blurb: "An anchored container query knows which side it flipped to, so the arrow points at the button either way." },
+      { name: "Slide", colour: C.motion, blurb: "It slides out from the side it opened on, because the flip swaps the margin too. Reduced motion gets a fade." },
+      { name: "Everywhere", colour: C.calm, blurb: "interestfor opens it in Chrome and Edge. Everywhere else, hover and keyboard focus open it with CSS alone." },
+    ],
+    support: [
+      { feature: "selector(:interest-source)", yes: "Opens with interestfor in this browser", no: "Opens with :hover and :focus in this browser (the fallback)" },
+      { feature: "container-type: anchored", yes: "Arrow follows the flip in this browser", no: "No arrow in this browser (the fallback)" },
+    ],
     videos: [],
   },
 };

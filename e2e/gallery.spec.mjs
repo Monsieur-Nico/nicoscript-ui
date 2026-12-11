@@ -11,6 +11,12 @@ const enabledLevels = (page) => page.$$eval("style[data-level]", (els) => els.fi
 const trackColour = (page) => page.locator(".stage .track").evaluate((el) => getComputedStyle(el).backgroundColor);
 
 test.describe("home", () => {
+  test("links the tooltip", async ({ page }) => {
+    await page.goto("./");
+    await page.getByRole("link", { name: "Tooltip" }).click();
+    await expect(page).toHaveURL(/\/tooltip\/$/);
+  });
+
   test("introduces the library and links the toggle", async ({ page }) => {
     await page.goto("./");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("NicoScript UI");
@@ -112,7 +118,7 @@ test.describe("toggle page", () => {
 for (const scheme of ["dark", "light"]) {
   test.describe(`${scheme} mode`, () => {
     test.use({ colorScheme: scheme });
-    for (const path of ["./", "toggle/"]) {
+    for (const path of ["./", "toggle/", "tooltip/"]) {
       test(`${path} passes the automated accessibility checks, contrast included`, async ({ page }) => {
         await page.goto(path);
         const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
@@ -122,8 +128,8 @@ for (const scheme of ["dark", "light"]) {
   });
 }
 
-test("every focusable control shows a visible focus ring", async ({ page }) => {
-  await page.goto("toggle/");
+for (const path of ["toggle/", "tooltip/"]) test(`every focusable control on ${path} shows a visible focus ring`, async ({ page }) => {
+  await page.goto(path);
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press("Tab");
     const ring = await page.evaluate(() => {

@@ -1,0 +1,8 @@
+@supports not selector(:interest-source) {
+  .tooltip:has(button:hover, .tip:hover,
+      button:focus-visible) .tip {
+    display: block;
+    opacity: 1;
+    margin-block-end: .5em;
+  }
+}
