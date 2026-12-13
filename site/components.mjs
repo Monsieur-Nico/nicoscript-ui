@@ -38,6 +38,9 @@ export const components = {
       { feature: "selector(:interest-source)", yes: "Opens with interestfor in this browser", no: "Opens with :hover and :focus in this browser (the fallback)" },
       { feature: "container-type: anchored", yes: "Arrow follows the flip in this browser", no: "No arrow in this browser (the fallback)" },
     ],
-    videos: [],
+    videos: [
+      { label: "Instagram", url: "https://www.instagram.com/reel/Dg4uJ15BjCE/" },
+      { label: "YouTube", url: "https://youtube.com/shorts/zmZNWokOYs4" },
+    ],
   },
 };
