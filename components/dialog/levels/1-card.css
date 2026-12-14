@@ -1,0 +1,10 @@
+.dialog dialog {
+  border: 0;
+  padding: 1.5em;
+  inline-size: min(18em, 100% - 2em);
+  background: var(--ns-surface);
+  color: var(--ns-text);
+  border-radius: var(--ns-radius);
+}
+.dialog h2 { margin: 0 0 .25em; font-size: 1.25em; }
+.dialog p { margin: 0 0 1.25em; }

@@ -1,0 +1,9 @@
+.dialog dialog {
+  transition-timing-function: linear(
+    0, .25 12%, .75 26%, 1.08 44%, .99 66%, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog dialog {
+    transition-property: opacity, display, overlay;
+  }
+}
