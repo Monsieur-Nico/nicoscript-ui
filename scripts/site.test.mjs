@@ -99,6 +99,13 @@ test("the tooltip page has all six levels and embeds its markup verbatim", () =>
   assert.match(page("index.html"), /href="tooltip\/"/);
 });
 
+test("the dialog page has all five levels and embeds its markup verbatim", () => {
+  const html = page("dialog", "index.html");
+  assert.deepEqual([...html.matchAll(/<style data-level="(\d+)">/g)].map((m) => +m[1]), [1, 2, 3, 4, 5]);
+  assert.match(html, /<dialog id="confirm" closedby="any"/);
+  assert.match(page("index.html"), /href="dialog\/"/);
+});
+
 test("a component page links every posted video under Watch it built, and the toggle's episode is on all three platforms", () => {
   for (const name of names) {
     const html = page(name, "index.html");

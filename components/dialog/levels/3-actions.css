@@ -1,0 +1,22 @@
+.dialog .actions {
+  display: flex;
+  justify-content: end;
+  gap: .5em;
+}
+.dialog .actions button {
+  font: inherit;
+  font-weight: 600;
+  padding: .75em 1.25em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ns-muted);
+  color: var(--ns-text);
+}
+.dialog .actions button:last-child {
+  background: #c62a2f;
+  color: #fff;
+}
+.dialog .actions button:focus-visible {
+  outline: 3px solid var(--ns-accent);
+  outline-offset: 3px;
+}

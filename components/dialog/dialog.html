@@ -1,0 +1,15 @@
+<div class="dialog">
+  <button type="button" command="show-modal"
+    commandfor="confirm">Delete draft</button>
+  <dialog id="confirm" closedby="any"
+    aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Delete draft?</h2>
+    <p>You can't undo this.</p>
+    <div class="actions">
+      <button type="button" command="close"
+        commandfor="confirm">Cancel</button>
+      <button type="button" command="close"
+        commandfor="confirm">Delete</button>
+    </div>
+  </dialog>
+</div>

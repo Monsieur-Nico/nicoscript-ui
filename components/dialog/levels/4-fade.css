@@ -1,0 +1,18 @@
+.dialog dialog,
+.dialog dialog::backdrop {
+  transition: opacity .3s, scale .3s,
+    display .3s, overlay .3s;
+  transition-behavior: allow-discrete;
+}
+.dialog dialog:not([open]),
+.dialog dialog:not([open])::backdrop {
+  opacity: 0;
+}
+.dialog dialog:not([open]) { scale: .9; }
+@starting-style {
+  .dialog dialog[open],
+  .dialog dialog[open]::backdrop {
+    opacity: 0;
+  }
+  .dialog dialog[open] { scale: .9; }
+}
