@@ -18,9 +18,15 @@ const site = "https://monsieur-nico.github.io/nicoscript-ui/";
 export const levelsOf = (name) =>
   readdirSync(join(root, "components", name, "levels")).filter((f) => /^\d+-.+\.css$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b));
 
+/**
+ * The value a level gives a property, read from its declaration (not from an @supports test that names the
+ * same property), or "" when it doesn't set it.
+ */
+export const valueOf = (css, property) => new RegExp(`(?<![(\\w-])${property}\\s*:\\s*([^;{}()]+);`).exec(css)?.[1].trim() ?? "";
+
 /** Bytes as "0.9 KB". */
 export const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
-/** The CSS size of the first `n` levels: the level files' bytes only, as the video's end card counts them. */
+/** The CSS size of the first `n` level files: their bytes only, as the video's end card counts them. */
 const cssSize = (levels, n = levels.length) => kb(levels.slice(0, n).reduce((sum, l) => sum + Buffer.byteLength(l.css), 0));
 
 /* ---------- syntax colours, at build time: the same token kinds the videos' code panel uses ---------- */
@@ -116,7 +122,8 @@ function info(name) {
   if (!meta) throw new Error(`site/components.mjs has no entry for ${name}`);
   const files = levelsOf(name);
   if (meta.levels.length !== files.length) throw new Error(`${name}: ${files.length} level files but ${meta.levels.length} levels in site/components.mjs`);
-  const levels = files.map((file, i) => ({ ...meta.levels[i], n: i + 1, file, css: read("components", name, "levels", file) }));
+  // A level's number is its file's: 1-….css is level 1, and a base at 0-….css is level 0.
+  const levels = files.map((file, i) => ({ ...meta.levels[i], n: parseInt(file), file, css: read("components", name, "levels", file) }));
   const markup = read("components", name, `${name}.html`);
   const component = componentCss(join(root, "components", name), name);
   return { name, ...meta, levels, markup, component, size: cssSize(levels) };
@@ -129,9 +136,43 @@ const badges = (c) => `<ul class="badges" aria-label="At a glance">
     <li data-support="${i + 1}"><span class="badge support"><span class="support-yes">${esc(s.yes)}</span><span class="support-no">${esc(s.no)}</span></span></li>`).join("")}
   </ul>`;
 
-/** Each support badge shows its yes or its no from the browser's own @supports answer. */
-const supportCss = (c) => (c.support ?? []).map((s, i) =>
-  `@supports (${s.feature}) { [data-support="${i + 1}"] .support-yes { display: inline; } [data-support="${i + 1}"] .support-no { display: none; } }`).join("\n");
+/** Each support badge shows its yes or its no from the browser's own @supports answer, and so does the shelf. */
+const supportCss = (c) => [
+  ...(c.support ?? []).map((s, i) =>
+    `@supports (${s.feature}) { [data-support="${i + 1}"] .support-yes { display: inline; } [data-support="${i + 1}"] .support-no { display: none; } }`),
+  ...(c.variants && c.support?.length ? [`@supports (${c.support[0].feature}) { .shelf-support .support-yes { display: inline; } .shelf-support .support-no { display: none; } }`] : []),
+].join("\n");
+
+/**
+ * A style's levels side by side (`variants` in site/components.mjs): the markup once per level, each copy in
+ * its own shadow root with only the base and that level, so the slider's levels don't reach it. The copies are
+ * inert: they're pictures, and the button under each moves the slider to its level.
+ */
+function shelf(c) {
+  const v = c.variants;
+  if (!v) return "";
+  const base = c.levels[0].n === 0 ? c.levels[0] : null;
+  const last = c.levels.at(-1);
+  const items = c.levels.map((l) => {
+    const css = l === base ? base.css : [base?.css, l.css].filter(Boolean).join("\n");
+    const value = l === base ? v.initial : valueOf(l.css, v.property);
+    return `
+    <li style="--lv:${l.colour}">
+      <div class="variant-stage" inert><template shadowrootmode="open"><style>\n${css}\n</style>${c.markup}</template></div>
+      <button type="button" class="variant-go" data-go="${l.n}" aria-pressed="${l === last}"><span class="tick-n">${l.n}</span> ${esc(l.name)}</button>
+      <code>${colorizeCss(`${v.property}: ${value}`)}</code>
+    </li>`;
+  }).join("");
+  return `
+<section class="wrap shelf" aria-labelledby="shelf-title">
+  <h2 id="shelf-title">${esc(v.title)}</h2>
+  <p class="shelf-lead">${esc(v.lead)}</p>
+  <ol class="shelf-list">${items}
+  </ol>
+  <p class="shelf-support"><strong><span class="support-yes">${esc(v.yes)}</span><span class="support-no">${esc(v.no)}</span></strong> ${esc(v.note)}</p>
+</section>
+`;
+}
 
 function homePage(list) {
   const cards = list.map((c) => `
@@ -140,7 +181,7 @@ function homePage(list) {
       <div class="card-body">
         <h3><a class="card-link" href="${c.name}/">${esc(c.title)}</a></h3>
         <p>${esc(c.summary)}</p>
-        <ol class="chips" aria-label="Levels">${c.levels.map((l) => `<li style="--lv:${l.colour}">${esc(l.name)}</li>`).join("")}</ol>
+        <ol class="chips" aria-label="Levels"${c.levels[0].n === 1 ? "" : ` style="counter-reset: lv ${c.levels[0].n - 1}"`}>${c.levels.map((l) => `<li style="--lv:${l.colour}">${esc(l.name)}</li>`).join("")}</ol>
         <p class="meta">${c.levels.length} levels · 0 KB JS · ${c.size} CSS</p>
       </div>
     </article>`).join("");
@@ -184,9 +225,9 @@ function homePage(list) {
 function componentPage(c) {
   const last = c.levels.at(-1);
   const sources = { markup: c.markup + "\n", levels: c.levels.map((l) => l.css + "\n"), component: c.component, tokens: read("tokens", "tokens.css") + "\n" };
-  const levelData = c.levels.map((l) => ({ name: l.name, blurb: l.blurb, file: l.file, size: cssSize(c.levels, l.n) }));
+  const levelData = c.levels.map((l, i) => ({ name: l.name, blurb: l.blurb, file: l.file, size: cssSize(c.levels, i + 1) }));
   const code = c.levels.map((l) =>
-    `<span class="lv${l.n === c.levels.length ? " is-new" : ""}" data-level="${l.n}" style="--lv:${l.colour}">${colorizeCss(`/* level ${l.n}: ${l.name.toLowerCase()} */`)}\n${pre(l.css.split("\n"), colorizeCss)}</span>`).join("");
+    `<span class="lv${l === last ? " is-new" : ""}" data-level="${l.n}" style="--lv:${l.colour}">${colorizeCss(`/* level ${l.n}: ${l.name.toLowerCase()} */`)}\n${pre(l.css.split("\n"), colorizeCss)}</span>`).join("");
   return layout({
     title: `${c.title} · NicoScript UI`,
     description: `${c.title} in plain CSS, zero JavaScript, in ${c.levels.length} levels. ${c.summary}`,
@@ -199,7 +240,7 @@ function componentPage(c) {
   <p class="lead">${esc(c.summary)}</p>
   ${badges(c)}
 </section>
-
+${shelf(c)}
 <section class="build wrap" data-levels="${c.levels.length}" aria-label="Build it level by level">
   <div class="demo-col">
     <div class="stage">
@@ -208,7 +249,7 @@ function componentPage(c) {
     <div class="slider" hidden>
       <div class="slider-row">
         <label for="level">Level</label>
-        <input id="level" type="range" min="1" max="${c.levels.length}" step="1" value="${c.levels.length}" aria-valuetext="Level ${last.n}: ${esc(last.name)}" style="--fill:100%">
+        <input id="level" type="range" min="${c.levels[0].n}" max="${last.n}" step="1" value="${last.n}" aria-valuetext="Level ${last.n}: ${esc(last.name)}" style="--fill:100%">
       </div>
       <ol class="ticks" style="--n:${c.levels.length}">${c.levels.map((l) => `<li><button type="button" data-go="${l.n}" style="--lv:${l.colour}" aria-pressed="${l.n === last.n}"><span class="tick-n">${l.n}</span> ${esc(l.name)}</button></li>`).join("")}</ol>
     </div>

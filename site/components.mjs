@@ -2,7 +2,9 @@
 // One entry per level file, in order: its name, one line on the idea it adds, and that idea's colour (the
 // same colour the Level by Level video gives it). `support` lists what changes with the browser: a CSS
 // @supports feature, and what the page says when this browser has it and when it doesn't. `videos` lists
-// the component's videos: { label, url }.
+// the component's videos: { label, url }. A level file numbered 0 (`0-card.css`) is level 0, the base every
+// other level sits on. `variants` is for a style whose levels are alternatives (one property, many values):
+// the page then shows every level side by side, each on the base, and says which ones this browser draws.
 const C = { track: "#6ea8fe", thumb: "#f78fb3", mint: "#00e0b0", motion: "#b9a3ff", note: "#ffb86b", calm: "#7ee787", sun: "#ffd866" };
 
 export const components = {
@@ -54,6 +56,30 @@ export const components = {
       { name: "Spring", colour: C.motion, blurb: "A linear() easing overshoots, then settles. Reduced motion gets the fade alone." },
     ],
     support: [{ feature: "transition-behavior: allow-discrete", yes: "Fades in and out in this browser", no: "Opens without the fade in this browser (the fallback)" }],
+    videos: [],
+  },
+  "corner-shapes": {
+    title: "Corner shapes",
+    summary: "One card and one CSS property, corner-shape, in five shapes: squircle, bevel, scoop, notch, and a mix. Every browser gets the round card; Chrome and Edge draw the shapes.",
+    levels: [
+      { name: "Card", colour: C.calm, blurb: "The base every shape sits on: a link card with round corners, which is also what browsers without corner-shape keep." },
+      { name: "Squircle", colour: C.track, blurb: "Smoother than round, like an app icon. It needs a bigger radius to curve as much, so this level sets one." },
+      { name: "Bevel", colour: C.note, blurb: "A straight cut across each corner, from one end of the radius to the other." },
+      { name: "Scoop", colour: C.thumb, blurb: "The corner curves inwards, like a ticket punched at the edges." },
+      { name: "Notch", colour: C.motion, blurb: "A square step cut out of each corner. A smaller radius keeps the step neat." },
+      { name: "Mix", colour: C.sun, blurb: "Two values pair up opposite corners: squircle top left and bottom right, bevel on the other two." },
+    ],
+    support: [{ feature: "corner-shape: squircle", yes: "Corner shapes in this browser", no: "Round corners in this browser (the fallback)" }],
+    variants: {
+      property: "corner-shape",
+      // What level 0 draws: corner-shape's initial value.
+      initial: "round",
+      title: "One card, five shapes",
+      lead: "The same markup, six times: the round card from level 0, then each level's corner-shape on it. Pick one to see its code.",
+      yes: "Your browser draws all six shapes.",
+      no: "Your browser draws all six round, the fallback.",
+      note: "corner-shape works in Chrome and Edge, version 139 and later. Firefox and Safari have it only in preview builds so far, so there the card keeps the round corners from level 0 and nothing breaks.",
+    },
     videos: [],
   },
 };
