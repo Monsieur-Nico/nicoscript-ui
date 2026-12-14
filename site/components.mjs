@@ -43,4 +43,17 @@ export const components = {
       { label: "YouTube", url: "https://youtube.com/shorts/zmZNWokOYs4" },
     ],
   },
+  dialog: {
+    title: "Dialog",
+    summary: "A modal dialog keyboards can't get stuck in: focus moves in, Tab stays inside, Escape and a click outside close it, and focus goes back to its button. Opened and closed by invoker commands, with zero JavaScript.",
+    levels: [
+      { name: "Card", colour: C.track, blurb: "A real <dialog>, opened as a modal by command=\"show-modal\". The look: padded, rounded, on the page's surface." },
+      { name: "Backdrop", colour: C.sun, blurb: "::backdrop sits between the dialog and the page. Dim it and blur it, so the page reads as out of reach." },
+      { name: "Actions", colour: C.thumb, blurb: "Cancel and Delete in a row on the right, Delete in red, and a ring on whichever one has keyboard focus." },
+      { name: "Fade", colour: C.note, blurb: "@starting-style fades it in. allow-discrete keeps it in the top layer while it fades back out." },
+      { name: "Spring", colour: C.motion, blurb: "A linear() easing overshoots, then settles. Reduced motion gets the fade alone." },
+    ],
+    support: [{ feature: "transition-behavior: allow-discrete", yes: "Fades in and out in this browser", no: "Opens without the fade in this browser (the fallback)" }],
+    videos: [],
+  },
 };
