@@ -13,6 +13,8 @@ component live, with a slider that builds it level by level and buttons to copy 
 | --- | --- | --- |
 | [Toggle switch](https://monsieur-nico.github.io/nicoscript-ui/toggle/) ([code](components/toggle)) | 1 Track · 2 Thumb · 3 Switch · 4 Spring · 5 Squircle | A real checkbox underneath, so keyboards and screen readers work. Stays still with reduced motion. Squircle corners in Chrome and Edge, a round pill elsewhere. |
 | [Tooltip](https://monsieur-nico.github.io/nicoscript-ui/tooltip/) ([code](components/tooltip)) | 1 Bubble · 2 Anchor · 3 Flip · 4 Arrow · 5 Slide · 6 Everywhere | A hint popover tied to its button with anchor positioning; flips below when there's no room above. Opens with `interestfor` in Chrome and Edge (Escape closes it), and with `:hover` and `:focus-visible` everywhere else. The arrow follows the flip where anchored container queries exist (Chrome, Edge). Only a fade with reduced motion. |
+| [Dialog](https://monsieur-nico.github.io/nicoscript-ui/dialog/) ([code](components/dialog)) | 1 Card · 2 Backdrop · 3 Actions · 4 Fade · 5 Spring | A real `<dialog>` opened as a modal by `command="show-modal"`: focus moves in, Tab stays inside, Escape and a click outside close it. Fades in and out of the top layer where `transition-behavior: allow-discrete` exists. Only a fade with reduced motion. |
+| [Corner shapes](https://monsieur-nico.github.io/nicoscript-ui/corner-shapes/) ([code](components/corner-shapes)) | 0 Card · 1 Notch · 2 Scoop · 3 Bevel · 4 Squircle · 5 Mix | One link card and one property, `corner-shape`, five ways. Level 0 is the round card every browser gets; each level after it is one value, behind `@supports`, drawn in Chrome and Edge 139+ (Firefox and Safari only have it in preview builds so far). Nothing moves. |
 
 ## Use it
 
@@ -36,6 +38,7 @@ tokens/tokens.css             colours, radius: every component reads these (--ns
 components/<name>/
   <name>.html                 the markup
   levels/1-<step>.css …       one file per level, 3 to 6, in order; each adds to the one before
+  levels/0-<base>.css         optional: level 0, the base a style's levels all sit on (corner-shapes)
 scripts/build.mjs             joins the levels into dist/
 scripts/site.mjs              builds the gallery into _site/ from the same files
 site/                         the gallery's look, its slider and copy script, and what it says about each component

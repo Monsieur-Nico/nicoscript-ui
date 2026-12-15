@@ -1,0 +1,18 @@
+.corner-card {
+  box-sizing: border-box;
+  display: grid;
+  align-content: end;
+  gap: .25em;
+  inline-size: min(13em, 100%);
+  min-block-size: 7em;
+  padding: 1.25em 1.5em;
+  border-radius: 1.25em;
+  background: var(--ns-accent);
+  color: #062a21;
+  text-decoration: none;
+}
+.corner-card strong { font-size: 1.375em; }
+.corner-card:focus-visible {
+  outline: 3px solid var(--ns-text);
+  outline-offset: 4px;
+}

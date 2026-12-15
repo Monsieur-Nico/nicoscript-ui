@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { componentCss } from "./build.mjs";
-import { buildSite, colorizeCss, kb, levelsOf } from "./site.mjs";
+import { buildSite, colorizeCss, kb, levelsOf, valueOf } from "./site.mjs";
 import { components } from "../site/components.mjs";
 
 const root = join(import.meta.dirname, "..");
@@ -104,6 +104,48 @@ test("the dialog page has all five levels and embeds its markup verbatim", () =>
   assert.deepEqual([...html.matchAll(/<style data-level="(\d+)">/g)].map((m) => +m[1]), [1, 2, 3, 4, 5]);
   assert.match(html, /<dialog id="confirm" closedby="any"/);
   assert.match(page("index.html"), /href="dialog\/"/);
+});
+
+test("a level is numbered by its file, so a base at 0-….css is level 0 and the slider starts there", () => {
+  const html = page("corner-shapes", "index.html");
+  assert.deepEqual([...html.matchAll(/<style data-level="(\d+)">/g)].map((m) => +m[1]), [0, 1, 2, 3, 4, 5]);
+  assert.match(html, /<input id="level" type="range" min="0" max="5" step="1" value="5"/);
+  assert.deepEqual([...html.matchAll(/<button type="button" data-go="(\d+)" style/g)].map((m) => +m[1]), [0, 1, 2, 3, 4, 5]);
+  assert.match(html, /Copy level 5/);
+  // Components that start at level 1 keep their numbers.
+  assert.match(page("toggle", "index.html"), /<input id="level" type="range" min="1" max="5"/);
+});
+
+test("a property's value is read from its declaration, not from the @supports test above it", () => {
+  assert.equal(valueOf("@supports (corner-shape: squircle) {\n  .a {\n    corner-shape: bevel;\n  }\n}", "corner-shape"), "bevel");
+  assert.equal(valueOf(".a { border-radius: 1em; }", "corner-shape"), "");
+});
+
+test("a component with variants shows every level side by side, each in its own shadow root with the base and that level only", () => {
+  const html = page("corner-shapes", "index.html");
+  const shelf = /<section class="wrap shelf"[\s\S]*?<\/section>/.exec(html)?.[0];
+  assert.ok(shelf, "the corner-shapes page has a shelf");
+  const items = [...shelf.matchAll(/<li style="--lv:[^"]+">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+  assert.equal(items.length, 6);
+  const files = levelsOf("corner-shapes");
+  const base = read("components", "corner-shapes", "levels", files[0]);
+  items.forEach((item, i) => {
+    const style = /<template shadowrootmode="open"><style>\n([\s\S]*?)\n<\/style>/.exec(item)?.[1];
+    assert.equal(style, i === 0 ? base : `${base}\n${read("components", "corner-shapes", "levels", files[i])}`, `item ${i}`);
+    assert.match(item, /<div class="variant-stage" inert>/);
+    assert.match(item, new RegExp(`data-go="${i}"`));
+    assert.ok(item.includes(read("components", "corner-shapes", "corner-shapes.html")), `item ${i} carries the markup`);
+  });
+  const code = (item) => /<code>([\s\S]*?)<\/code>/.exec(item)[1].replace(/<[^>]+>/g, "");
+  assert.equal(code(items[0]), "corner-shape: round");
+  assert.equal(code(items[2]), "corner-shape: scoop");
+  assert.doesNotMatch(page("toggle", "index.html"), /class="wrap shelf"/);
+});
+
+test("the corner-shapes page has its levels and markup, and the home page links it", () => {
+  const html = page("corner-shapes", "index.html");
+  assert.match(html, /<a class="corner-card" href="#">/);
+  assert.match(page("index.html"), /href="corner-shapes\/"/);
 });
 
 test("a component page links every posted video under Watch it built, and the toggle's episode is on all three platforms", () => {
