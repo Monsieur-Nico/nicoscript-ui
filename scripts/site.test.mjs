@@ -138,7 +138,7 @@ test("a component with variants shows every level side by side, each in its own 
   });
   const code = (item) => /<code>([\s\S]*?)<\/code>/.exec(item)[1].replace(/<[^>]+>/g, "");
   assert.equal(code(items[0]), "corner-shape: round");
-  assert.equal(code(items[3]), "corner-shape: scoop");
+  assert.equal(code(items[2]), "corner-shape: scoop");
   assert.doesNotMatch(page("toggle", "index.html"), /class="wrap shelf"/);
 });
 

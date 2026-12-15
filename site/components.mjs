@@ -60,13 +60,13 @@ export const components = {
   },
   "corner-shapes": {
     title: "Corner shapes",
-    summary: "One card and one CSS property, corner-shape, in five shapes: squircle, bevel, scoop, notch, and a mix. Every browser gets the round card; Chrome and Edge draw the shapes.",
+    summary: "One card and one CSS property, corner-shape, in five shapes: notch, scoop, bevel, squircle, and a mix. Every browser gets the round card; Chrome and Edge draw the shapes.",
     levels: [
       { name: "Card", colour: C.calm, blurb: "The base every shape sits on: a link card with round corners, which is also what browsers without corner-shape keep." },
-      { name: "Squircle", colour: C.track, blurb: "Smoother than round, like an app icon. It needs a bigger radius to curve as much, so this level sets one." },
-      { name: "Bevel", colour: C.note, blurb: "A straight cut across each corner, from one end of the radius to the other." },
-      { name: "Scoop", colour: C.thumb, blurb: "The corner curves inwards, like a ticket punched at the edges." },
       { name: "Notch", colour: C.motion, blurb: "A square step cut out of each corner. A smaller radius keeps the step neat." },
+      { name: "Scoop", colour: C.thumb, blurb: "The corner curves inwards, like a ticket punched at the edges." },
+      { name: "Bevel", colour: C.note, blurb: "A straight cut across each corner, from one end of the radius to the other." },
+      { name: "Squircle", colour: C.track, blurb: "Smoother than round, like an app icon. It needs a bigger radius to curve as much, so this level sets one." },
       { name: "Mix", colour: C.sun, blurb: "Two values pair up opposite corners: squircle top left and bottom right, bevel on the other two." },
     ],
     support: [{ feature: "corner-shape: squircle", yes: "Corner shapes in this browser", no: "Round corners in this browser (the fallback)" }],

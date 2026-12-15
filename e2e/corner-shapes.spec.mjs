@@ -39,7 +39,7 @@ test.describe("corner-shapes page", () => {
     const has = await supported(page);
     if (has) expect(await corners(card(page))).toEqual(["round", "round", "round", "round"]);
 
-    for (const [n, shape] of [[1, "squircle"], [2, "bevel"], [3, "scoop"], [4, "notch"]]) {
+    for (const [n, shape] of [[1, "notch"], [2, "scoop"], [3, "bevel"], [4, "squircle"]]) {
       await page.keyboard.press("ArrowRight");
       await expect(slider(page)).toHaveValue(String(n));
       await expect(page.locator(`.code .lv[data-level="${n}"]`)).toHaveClass(/is-new/);
@@ -56,16 +56,16 @@ test.describe("corner-shapes page", () => {
     if (await supported(page)) {
       const firsts = [];
       for (let i = 0; i < 6; i++) firsts.push((await corners(previews.nth(i)))[0]);
-      expect(firsts).toEqual(["round", "squircle", "bevel", "scoop", "notch", "squircle"]);
+      expect(firsts).toEqual(["round", "notch", "scoop", "bevel", "squircle", "squircle"]);
     }
-    await expect(page.locator(".shelf code")).toHaveText(["corner-shape: round", "corner-shape: squircle", "corner-shape: bevel", "corner-shape: scoop", "corner-shape: notch", "corner-shape: squircle bevel"]);
+    await expect(page.locator(".shelf code")).toHaveText(["corner-shape: round", "corner-shape: notch", "corner-shape: scoop", "corner-shape: bevel", "corner-shape: squircle", "corner-shape: squircle bevel"]);
   });
 
   test("a shelf button jumps the slider to its level", async ({ page }) => {
     const shelf = page.locator(".shelf");
     await shelf.getByRole("button", { name: /Scoop/ }).click();
-    await expect(slider(page)).toHaveValue("3");
-    expect(await enabledLevels(page)).toEqual([0, 1, 2, 3]);
+    await expect(slider(page)).toHaveValue("2");
+    expect(await enabledLevels(page)).toEqual([0, 1, 2]);
     await expect(page.locator(".level-now")).toContainText("Scoop");
     await expect(shelf.getByRole("button", { name: /Scoop/ })).toHaveAttribute("aria-pressed", "true");
     await expect(shelf.getByRole("button", { name: /Notch/ })).toHaveAttribute("aria-pressed", "false");
@@ -103,8 +103,8 @@ test.describe("corner-shapes page", () => {
       await page.getByRole("button", { name: "Copy markup" }).click();
       expect(await clipboard(page)).toBe(read("components", "corner-shapes", "corner-shapes.html"));
       await page.locator(".shelf").getByRole("button", { name: /Bevel/ }).click();
-      await page.getByRole("button", { name: "Copy level 2" }).click();
-      expect(await clipboard(page)).toBe(read("components", "corner-shapes", "levels", "2-bevel.css"));
+      await page.getByRole("button", { name: "Copy level 3" }).click();
+      expect(await clipboard(page)).toBe(read("components", "corner-shapes", "levels", "3-bevel.css"));
       await slider(page).focus();
       await page.keyboard.press("Home");
       await page.getByRole("button", { name: "Copy level 0" }).click();
