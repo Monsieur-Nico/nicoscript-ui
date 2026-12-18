@@ -75,6 +75,9 @@ export const components = {
     ],
     preview: "corner-coupon",
     support: [{ feature: "corner-shape: squircle", yes: "Corner shapes in this browser", no: "Round corners in this browser (the fallback)" }],
-    videos: [],
+    videos: [
+      { label: "Instagram", url: "https://www.instagram.com/reel/DhF1eo2BVB7/" },
+      { label: "YouTube", url: "https://youtube.com/shorts/hej6zT2GI6c" },
+    ],
   },
 };
