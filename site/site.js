@@ -6,8 +6,6 @@ const range = slider.querySelector("input");
 const styles = [...document.querySelectorAll("style[data-level]")];
 const blocks = [...build.querySelectorAll(".code .lv")];
 const ticks = [...slider.querySelectorAll("[data-go]")];
-// A style's shelf (every level side by side) has a button per level too.
-const shelfButtons = [...document.querySelectorAll(".shelf [data-go]")];
 const now = Object.fromEntries([...build.querySelectorAll("[data-now]")].map((el) => [el.dataset.now, el]));
 const levelButton = build.querySelector('[data-copy="level"]');
 // Levels are numbered by their files: most start at 1, a style with a base starts at 0.
@@ -27,7 +25,6 @@ function show(n) {
     t.setAttribute("aria-pressed", String(+t.dataset.go === n));
     t.classList.toggle("is-done", +t.dataset.go < n);
   });
-  shelfButtons.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.go === n)));
   range.value = n;
   range.setAttribute("aria-valuetext", `Level ${n}: ${meta.name}`);
   range.style.setProperty("--fill", `${((n - first) / (max - first)) * 100}%`);
@@ -48,7 +45,7 @@ function openDemo() {
 }
 
 range.addEventListener("input", () => show(+range.value));
-[...ticks, ...shelfButtons].forEach((t) => t.addEventListener("click", () => show(+t.dataset.go)));
+ticks.forEach((t) => t.addEventListener("click", () => show(+t.dataset.go)));
 slider.hidden = false;
 openDemo();
 

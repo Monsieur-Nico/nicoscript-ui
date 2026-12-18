@@ -95,7 +95,7 @@ section { margin-block-start: 3.5rem; }
 .card { position: relative; border: 1.5px solid var(--line); border-radius: 1.25rem; background: var(--panel); overflow: hidden; }
 .card:hover, .card:focus-within { border-color: var(--accent-ink); }
 .card-stage {
-  display: grid; place-items: center; min-block-size: 10rem; font-size: 1.5rem;
+  display: grid; place-items: center; min-block-size: 10rem; padding: 1.25rem; font-size: 1.5rem;
   background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem;
   border-block-end: 1.5px solid var(--line);
 }
@@ -147,31 +147,6 @@ section { margin-block-start: 3.5rem; }
 .stage button:hover, .card-stage button:hover { border-color: var(--accent-ink); }
 /* The component's own focus ring only arrives at level 3; the stage shows focus at every level. */
 .stage:has(:focus-visible) { outline: 2px dashed var(--accent-ink); outline-offset: -.5rem; }
-
-/* A style's shelf: every level side by side, each copy styled by the base and that level alone. */
-.shelf { margin-block-start: 2.5rem; }
-.shelf-lead { color: var(--muted); max-inline-size: 42rem; }
-.shelf-list {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: 1rem 1.25rem;
-  list-style: none; padding: 0; margin: 1.5rem 0 0;
-}
-.shelf-list li { display: grid; gap: .35rem; align-content: start; }
-.variant-stage {
-  display: grid; place-items: center; min-block-size: 8.5rem; padding: 1rem .75rem; font-size: .75rem;
-  border: 1.5px solid var(--line); border-radius: 1rem;
-  background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 1rem 1rem;
-}
-.shelf-list li:has([aria-pressed="true"]) .variant-stage { border-color: var(--lv); box-shadow: inset 0 0 0 1px var(--lv); }
-.variant-go {
-  justify-self: start; display: inline-flex; align-items: baseline; gap: .4rem; min-block-size: 2.75rem;
-  padding: .35rem .25rem; border: 0; background: none; color: var(--text); font: 650 1rem/1.2 var(--sans); cursor: pointer;
-  text-decoration: underline 3px color-mix(in srgb, var(--lv) 45%, transparent); text-underline-offset: .4em;
-}
-.variant-go .tick-n { display: inline-block; font: 600 .875rem/1 var(--mono); color: var(--muted); }
-.variant-go:hover, .variant-go[aria-pressed="true"] { text-decoration-color: var(--lv); }
-.shelf-list code { font-size: .8125rem; color: var(--t-text); overflow-wrap: anywhere; }
-.shelf-support { margin-block-start: 1.5rem; color: var(--muted); max-inline-size: 46rem; }
-.shelf-support strong { color: var(--text); }
 
 .slider { margin-block-start: 1.25rem; }
 .slider[hidden] { display: none; }

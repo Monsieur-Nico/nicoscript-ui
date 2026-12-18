@@ -129,6 +129,17 @@ function info(name) {
   return { name, ...meta, levels, markup, component, size: cssSize(levels) };
 }
 
+/**
+ * The markup the home page's card shows: all of it, or with `preview`, the one top-level piece with that
+ * class, from its opening line to the closing line at the same indent.
+ */
+export function previewOf(markup, preview) {
+  if (!preview) return markup;
+  const piece = new RegExp(`^<([a-z]+) class="${preview}[" ][\\s\\S]*?^</\\1>`, "m").exec(markup);
+  if (!piece) throw new Error(`no top-level piece with class ${preview} in the markup`);
+  return piece[0];
+}
+
 const badges = (c) => `<ul class="badges" aria-label="At a glance">
     <li><span class="badge badge-zero">0 KB JS</span></li>
     <li><span class="badge">${c.size} CSS</span></li>
@@ -136,48 +147,14 @@ const badges = (c) => `<ul class="badges" aria-label="At a glance">
     <li data-support="${i + 1}"><span class="badge support"><span class="support-yes">${esc(s.yes)}</span><span class="support-no">${esc(s.no)}</span></span></li>`).join("")}
   </ul>`;
 
-/** Each support badge shows its yes or its no from the browser's own @supports answer, and so does the shelf. */
-const supportCss = (c) => [
-  ...(c.support ?? []).map((s, i) =>
-    `@supports (${s.feature}) { [data-support="${i + 1}"] .support-yes { display: inline; } [data-support="${i + 1}"] .support-no { display: none; } }`),
-  ...(c.variants && c.support?.length ? [`@supports (${c.support[0].feature}) { .shelf-support .support-yes { display: inline; } .shelf-support .support-no { display: none; } }`] : []),
-].join("\n");
-
-/**
- * A style's levels side by side (`variants` in site/components.mjs): the markup once per level, each copy in
- * its own shadow root with only the base and that level, so the slider's levels don't reach it. The copies are
- * inert: they're pictures, and the button under each moves the slider to its level.
- */
-function shelf(c) {
-  const v = c.variants;
-  if (!v) return "";
-  const base = c.levels[0].n === 0 ? c.levels[0] : null;
-  const last = c.levels.at(-1);
-  const items = c.levels.map((l) => {
-    const css = l === base ? base.css : [base?.css, l.css].filter(Boolean).join("\n");
-    const value = l === base ? v.initial : valueOf(l.css, v.property);
-    return `
-    <li style="--lv:${l.colour}">
-      <div class="variant-stage" inert><template shadowrootmode="open"><style>\n${css}\n</style>${c.markup}</template></div>
-      <button type="button" class="variant-go" data-go="${l.n}" aria-pressed="${l === last}"><span class="tick-n">${l.n}</span> ${esc(l.name)}</button>
-      <code>${colorizeCss(`${v.property}: ${value}`)}</code>
-    </li>`;
-  }).join("");
-  return `
-<section class="wrap shelf" aria-labelledby="shelf-title">
-  <h2 id="shelf-title">${esc(v.title)}</h2>
-  <p class="shelf-lead">${esc(v.lead)}</p>
-  <ol class="shelf-list">${items}
-  </ol>
-  <p class="shelf-support"><strong><span class="support-yes">${esc(v.yes)}</span><span class="support-no">${esc(v.no)}</span></strong> ${esc(v.note)}</p>
-</section>
-`;
-}
+/** Each support badge shows its yes or its no from the browser's own @supports answer. */
+const supportCss = (c) => (c.support ?? []).map((s, i) =>
+  `@supports (${s.feature}) { [data-support="${i + 1}"] .support-yes { display: inline; } [data-support="${i + 1}"] .support-no { display: none; } }`).join("\n");
 
 function homePage(list) {
   const cards = list.map((c) => `
     <article class="card">
-      <div class="card-stage">${c.markup.replace('type="checkbox"', 'type="checkbox" checked')}</div>
+      <div class="card-stage">${previewOf(c.markup, c.preview).replace('type="checkbox"', 'type="checkbox" checked')}</div>
       <div class="card-body">
         <h3><a class="card-link" href="${c.name}/">${esc(c.title)}</a></h3>
         <p>${esc(c.summary)}</p>
@@ -240,7 +217,6 @@ function componentPage(c) {
   <p class="lead">${esc(c.summary)}</p>
   ${badges(c)}
 </section>
-${shelf(c)}
 <section class="build wrap" data-levels="${c.levels.length}" aria-label="Build it level by level">
   <div class="demo-col">
     <div class="stage">
