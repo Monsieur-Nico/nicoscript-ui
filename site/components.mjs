@@ -43,6 +43,7 @@ export const components = {
     videos: [
       { label: "Instagram", url: "https://www.instagram.com/reel/Dg4uJ15BjCE/" },
       { label: "YouTube", url: "https://youtube.com/shorts/zmZNWokOYs4" },
+      { label: "TikTok", url: "https://www.tiktok.com/@nicoscript/video/7718110618758302997" },
     ],
   },
   dialog: {
@@ -56,7 +57,11 @@ export const components = {
       { name: "Spring", colour: C.motion, blurb: "A linear() easing overshoots, then settles. Reduced motion gets the fade alone." },
     ],
     support: [{ feature: "transition-behavior: allow-discrete", yes: "Fades in and out in this browser", no: "Opens without the fade in this browser (the fallback)" }],
-    videos: [],
+    videos: [
+      { label: "Instagram", url: "https://www.instagram.com/reel/Dg93zZRBk6F/" },
+      { label: "YouTube", url: "https://youtube.com/shorts/JLYb4nrgsPY" },
+      { label: "TikTok", url: "https://www.tiktok.com/@nicoscript/video/7719192921181900053" },
+    ],
   },
   "corner-shapes": {
     title: "Corner shapes",
