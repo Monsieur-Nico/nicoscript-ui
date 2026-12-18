@@ -14,85 +14,78 @@ const corners = (loc) => loc.evaluate((el) => {
   return ["top-left", "top-right", "bottom-right", "bottom-left"].map((c) => s.getPropertyValue(`corner-${c}-shape`).trim());
 }).then((list) => list.map((v) => KEYWORDS[v] ?? v));
 const radius = (loc) => loc.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+const all = (shape) => [shape, shape, shape, shape];
 
 test.describe("corner-shapes page", () => {
   test.beforeEach(async ({ page }) => page.goto("corner-shapes/"));
-  const card = (page) => page.locator(".stage .corner-card");
+  const piece = (page, sel) => page.locator(`.stage ${sel}`).first();
   const slider = (page) => page.getByRole("slider", { name: "Level" });
+  // Which piece each level shapes, and how its corners end up.
+  const uses = [
+    [1, "Squircle", ".corner-icon", all("squircle")],
+    [2, "Scoop", ".corner-coupon", all("scoop")],
+    [3, "Bevel", ".corner-tag", all("bevel")],
+    [4, "Mix", ".corner-chat p:not(.in)", ["squircle", "squircle", "bevel", "squircle"]],
+  ];
 
-  test("starts on the last level, the mix, with the base and every shape applied", async ({ page }) => {
-    await expect(slider(page)).toHaveValue("5");
-    expect(await enabledLevels(page)).toEqual([0, 1, 2, 3, 4, 5]);
+  test("starts on the last level, the mix, with the base and every use applied", async ({ page }) => {
+    await expect(slider(page)).toHaveValue("4");
+    expect(await enabledLevels(page)).toEqual([0, 1, 2, 3, 4]);
     await expect(page.locator(".level-now")).toContainText("Mix");
-    await expect(card(page)).toBeVisible();
-    if (await supported(page)) expect(await corners(card(page))).toEqual(["squircle", "bevel", "squircle", "bevel"]);
+    for (const sel of [".corner-icon", ".corner-btn", ".corner-coupon", ".corner-tag", ".corner-chat"]) await expect(piece(page, sel)).toBeVisible();
+    if (await supported(page)) {
+      for (const [, , sel, shape] of uses) expect(await corners(piece(page, sel)), sel).toEqual(shape);
+      // Bubbles from the other person point the other way.
+      expect(await corners(piece(page, ".corner-chat .in"))).toEqual(["squircle", "squircle", "squircle", "bevel"]);
+    }
   });
 
-  test("the slider starts at level 0, the round card, and each level swaps the shape", async ({ page }) => {
+  test("the slider starts at level 0, all round, and each level shapes its own piece", async ({ page }) => {
     await slider(page).focus();
     await page.keyboard.press("Home");
     await expect(slider(page)).toHaveValue("0");
     expect(await enabledLevels(page)).toEqual([0]);
-    await expect(page.locator(".level-now")).toContainText("Card");
+    await expect(page.locator(".level-now")).toContainText("Base");
     await expect(page.locator(".code .lv:visible")).toHaveCount(1);
-    const round = await radius(card(page));
     const has = await supported(page);
-    if (has) expect(await corners(card(page))).toEqual(["round", "round", "round", "round"]);
+    const rounds = {};
+    for (const [, , sel] of uses) {
+      rounds[sel] = await radius(piece(page, sel));
+      if (has) expect(await corners(piece(page, sel)), sel).toEqual(all("round"));
+    }
 
-    for (const [n, shape] of [[1, "notch"], [2, "scoop"], [3, "bevel"], [4, "squircle"]]) {
+    for (const [n, name, sel, shape] of uses) {
       await page.keyboard.press("ArrowRight");
       await expect(slider(page)).toHaveValue(String(n));
+      await expect(page.locator(".level-now")).toContainText(name);
       await expect(page.locator(`.code .lv[data-level="${n}"]`)).toHaveClass(/is-new/);
-      if (has) expect(await corners(card(page))).toEqual([shape, shape, shape, shape]);
-      // Without corner-shape the card keeps level 0's round corners and radius: the fallback.
-      else expect(await radius(card(page))).toBe(round);
+      if (has) expect(await corners(piece(page, sel)), sel).toEqual(shape);
+      // Without corner-shape the piece keeps level 0's round corners: the fallback.
+      else expect(await radius(piece(page, sel))).toBe(rounds[sel]);
+      // No level changes the radius level 0 gave.
+      expect(await radius(piece(page, sel))).toBe(rounds[sel]);
     }
   });
 
-  test("the shelf shows all six side by side, each with its own shape whatever the slider says", async ({ page }) => {
-    const previews = page.locator(".shelf .corner-card");
-    await expect(previews).toHaveCount(6);
-    await page.getByRole("button", { name: /Card/ }).first().click();
-    if (await supported(page)) {
-      const firsts = [];
-      for (let i = 0; i < 6; i++) firsts.push((await corners(previews.nth(i)))[0]);
-      expect(firsts).toEqual(["round", "notch", "scoop", "bevel", "squircle", "squircle"]);
-    }
-    await expect(page.locator(".shelf code")).toHaveText(["corner-shape: round", "corner-shape: notch", "corner-shape: scoop", "corner-shape: bevel", "corner-shape: squircle", "corner-shape: squircle bevel"]);
-  });
-
-  test("a shelf button jumps the slider to its level", async ({ page }) => {
-    const shelf = page.locator(".shelf");
-    await shelf.getByRole("button", { name: /Scoop/ }).click();
-    await expect(slider(page)).toHaveValue("2");
-    expect(await enabledLevels(page)).toEqual([0, 1, 2]);
-    await expect(page.locator(".level-now")).toContainText("Scoop");
-    await expect(shelf.getByRole("button", { name: /Scoop/ })).toHaveAttribute("aria-pressed", "true");
-    await expect(shelf.getByRole("button", { name: /Notch/ })).toHaveAttribute("aria-pressed", "false");
-  });
-
-  test("the card is a link keyboards reach, with a ring that follows its shape; the shelf's copies are out of the way", async ({ page }) => {
+  test("the button is a link keyboards reach, with a ring that follows its shape", async ({ page }) => {
     await page.locator(".level-now").click();
     let ring = null;
     for (let i = 0; i < 30 && !ring; i++) {
       await page.keyboard.press("Tab");
       ring = await page.evaluate(() => {
         const el = document.activeElement;
-        if (el?.closest(".shelf .variant-stage")) return { shelf: true };
-        if (!el?.matches(".stage .corner-card")) return null;
+        if (!el?.matches(".stage .corner-btn")) return null;
         const s = getComputedStyle(el);
         return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
       });
     }
-    expect(ring?.shelf).toBeUndefined();
     expect(ring?.style).toBe("solid");
     expect(ring?.width).toBeGreaterThanOrEqual(3);
   });
 
-  test("the support note and badge match what this browser can do", async ({ page }) => {
+  test("the support badge matches what this browser can do", async ({ page }) => {
     const has = await supported(page);
     await expect(page.locator('[data-support="1"]')).toHaveText(has ? /Corner shapes in this browser/ : /Round corners in this browser/);
-    await expect(page.locator(".shelf-support")).toHaveText(has ? /draws all six shapes/ : /draws all six round/);
   });
 
   test.describe("copy buttons", () => {
@@ -102,13 +95,13 @@ test.describe("corner-shapes page", () => {
     test("copy the markup and the level on the slider, level 0 included", async ({ page }) => {
       await page.getByRole("button", { name: "Copy markup" }).click();
       expect(await clipboard(page)).toBe(read("components", "corner-shapes", "corner-shapes.html"));
-      await page.locator(".shelf").getByRole("button", { name: /Bevel/ }).click();
+      await page.locator(".ticks").getByRole("button", { name: /Bevel/ }).click();
       await page.getByRole("button", { name: "Copy level 3" }).click();
       expect(await clipboard(page)).toBe(read("components", "corner-shapes", "levels", "3-bevel.css"));
       await slider(page).focus();
       await page.keyboard.press("Home");
       await page.getByRole("button", { name: "Copy level 0" }).click();
-      expect(await clipboard(page)).toBe(read("components", "corner-shapes", "levels", "0-card.css"));
+      expect(await clipboard(page)).toBe(read("components", "corner-shapes", "levels", "0-base.css"));
       await expect(page.getByRole("status")).toHaveText("Level 0 copied");
     });
   });

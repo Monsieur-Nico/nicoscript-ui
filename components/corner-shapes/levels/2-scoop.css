@@ -1,6 +1,5 @@
 @supports (corner-shape: squircle) {
-  .corner-card {
+  .corner-coupon {
     corner-shape: scoop;
-    border-radius: 1.25em;
   }
 }

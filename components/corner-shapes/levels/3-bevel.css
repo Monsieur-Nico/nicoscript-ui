@@ -1,6 +1,5 @@
 @supports (corner-shape: squircle) {
-  .corner-card {
+  .corner-tag {
     corner-shape: bevel;
-    border-radius: 1.25em;
   }
 }

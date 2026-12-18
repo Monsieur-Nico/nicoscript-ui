@@ -1,0 +1,9 @@
+@supports (corner-shape: squircle) {
+  .corner-chat p {
+    corner-shape: squircle squircle bevel;
+  }
+  .corner-chat .in {
+    corner-bottom-left-shape: bevel;
+    corner-bottom-right-shape: squircle;
+  }
+}

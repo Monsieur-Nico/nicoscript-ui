@@ -1,0 +1,112 @@
+.corner-row,
+.corner-coupon,
+.corner-chat {
+  margin-block: .5em;
+}
+.corner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75em;
+}
+.corner-icon,
+.corner-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 3em;
+  aspect-ratio: 1;
+  border-radius: 38%;
+  background: var(--ns-accent);
+  color: #062a21;
+  font-weight: 800;
+}
+.corner-avatar {
+  inline-size: 2.25em;
+  background: var(--ns-muted);
+  color: var(--ns-text);
+}
+.corner-btn {
+  padding: .7em 1.4em;
+  border-radius: 1.2em;
+  background: var(--ns-accent);
+  color: #062a21;
+  font-weight: 700;
+  text-decoration: none;
+}
+.corner-btn:focus-visible {
+  outline: 3px solid var(--ns-text);
+  outline-offset: 4px;
+}
+.corner-coupon {
+  display: grid;
+  grid-template: auto auto / auto auto;
+  align-content: center;
+  inline-size: fit-content;
+  border-radius: 1.1em;
+  background: var(--ns-accent);
+  color: #062a21;
+}
+.corner-coupon strong {
+  padding: .5em .75em 0;
+  font-size: 1.6em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.corner-coupon span {
+  padding: .2em 1.4em 1em;
+  font-size: .85em;
+}
+.corner-coupon code {
+  grid-area: 1 / 2 / 3 / 3;
+  place-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: 1.5em .7em;
+  border-left: 3px dashed #062a2159;
+  writing-mode: vertical-rl;
+  font-size: .8em;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.corner-tag {
+  position: relative;
+  padding: .5em 1.1em .5em 1.8em;
+  border-radius: 1.25em .2em .2em 1.25em;
+  background: var(--ns-accent);
+  color: #062a21;
+  font-weight: 800;
+}
+.corner-tag::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto .75em;
+  inline-size: .3em;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--ns-surface);
+}
+.corner-tag.sale {
+  background: var(--ns-muted);
+  color: var(--ns-text);
+}
+.corner-chat {
+  display: grid;
+  gap: .5em;
+  inline-size: min(16em, 100%);
+}
+.corner-chat p {
+  justify-self: end;
+  max-inline-size: 80%;
+  margin: 0;
+  padding: .55em .9em;
+  border-radius: 1.1em 1.1em .7em 1.1em;
+  background: var(--ns-accent);
+  color: #062a21;
+}
+.corner-chat .in {
+  justify-self: start;
+  border-radius: 1.1em 1.1em 1.1em .7em;
+  background: var(--ns-muted);
+  color: var(--ns-text);
+}

@@ -1,6 +1,0 @@
-@supports (corner-shape: squircle) {
-  .corner-card {
-    corner-shape: notch;
-    border-radius: .75em;
-  }
-}
